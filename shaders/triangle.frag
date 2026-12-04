@@ -159,6 +159,9 @@ void main() {
 
     if (multisampleInfo.coverageMethod > 0) {
 
+        // Decode pixel Id
+        newPixId = get_decoded_pixel_id(pixelId, multisampleInfo.frag_x, multisampleInfo.frag_y, frag_parity);
+
         if (multisampleInfo.frag_x == 1 && multisampleInfo.frag_y == 1){
             // Modify coverage based on alpha value:
             if (frag_parity == 1){
@@ -194,6 +197,15 @@ void main() {
                     updatedPixelsPerFragment = 2;
                     updatedFragments = 2;
                 }
+
+                // When newPixId = 1, need to swap fragments so that it matches
+                // the pattern in all other cases:
+                if (newPixId == 1){
+                    if ((frag_parity & 1) == 1 )
+                        start_value = 1;
+                    else
+                        start_value = 3;
+                }
             }
 
             else{
@@ -205,7 +217,7 @@ void main() {
             }
         }
 
-        newPixId = get_decoded_pixel_id(pixelId, multisampleInfo.frag_x, multisampleInfo.frag_y, frag_parity);
+        // Update constants:
         samplesPerFragment = samplesPerFragment / updatedPixelsPerFragment;
         updatedPixelsInFragBlock = updatedFragments * updatedPixelsPerFragment;
     }
